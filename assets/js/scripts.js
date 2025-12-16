@@ -24,6 +24,40 @@
             this.stickyFooter();
             this.initializeFeed();
             this.initializePostNavigation();
+            this.initializePortfolio();
+        },
+
+        initializePortfolio: function(){
+            if($('.portfolio-sentinel').length === 0){
+                return;
+            }
+
+            var that = this;
+            this.getScripts(['/assets/js/portfolio-data.js', '/assets/js/helper/jquery.waypoints.min.js']).then(function() {
+                var sentinel = $('.portfolio-sentinel');
+                var feed = $('#feed');
+                var i = 0;
+
+                var waypoint = new Waypoint({
+                    element: sentinel,
+                    handler: function() {
+                        if(i < portfolioData.length){
+                            var itemData = portfolioData[i];
+                            var itemHTML = '<article class="post portfolio-item"><a href="' + itemData.url + '" class="post-image"><img src="' + itemData.image + '" alt=""><h2 class="post-title">' + itemData.title + '</h2></a></article>';
+                            feed.append(itemHTML);
+                            var item = $('.portfolio-item').last();
+                            item.waypoint(function() {
+                                $(this.element).addClass('is-visible');
+                            }, { offset: '75%' });
+                            i++;
+                            waypoint.context.refresh();
+                        } else {
+                            waypoint.destroy();
+                        }
+                    },
+                    offset: 'bottom-in-view'
+                });
+            });
         },
 
         highlightCode: function(){
